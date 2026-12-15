@@ -20,11 +20,7 @@
   .card.active{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}
   .card h2{font-size:19px;margin:0}
   .meta{color:var(--muted);font-size:14px;margin:0}
-  details{border-top:1px solid var(--line);padding-top:8px}
-  summary{cursor:pointer;color:var(--accent);font-size:14px}
-  details div{font-size:14px;color:var(--muted);margin-top:6px}
-  details h3{font-size:13px;margin:10px 0 2px;color:var(--ink)}
-  details ul{margin:0;padding-left:18px}
+  .story{margin:0;font-size:14px;color:var(--muted)}
   .row{display:flex;align-items:center;gap:12px;margin-top:auto;flex-wrap:wrap}
   button{font:inherit;border:0;border-radius:10px;padding:10px 18px;cursor:pointer;color:#fff;background:var(--accent)}
   button.stop{background:var(--stop)}
@@ -58,27 +54,8 @@
   <div class="grid">
     <section class="card" id="card-rea" data-assistant="ae14f367-8750-404b-b2f9-48fb03fb4409">
       <h2>Збиральник РЕА</h2>
-      <p class="meta">Київ, правий берег (метро Деміївська + 2-3 зупинки тролейбусом)</p>
-      <details>
-        <summary>Картка вакансії</summary>
-        <div>
-          <h3>Вимоги</h3>
-          <ul>
-            <li>Технічна освіта (електронна, радіотехнічна) або відповідний досвід</li>
-            <li>Вміння паяти компоненти</li>
-            <li>Вміння читати електричні схеми</li>
-            <li>Уважність, акуратність, дрібна моторика</li>
-            <li>Відповідальність, готовність до посидючої роботи</li>
-          </ul>
-          <h3>Обов'язки</h3>
-          <ul>
-            <li>Монтаж та пайка компонентів</li>
-            <li>Складання виробів та вузлів апаратури</li>
-            <li>Перевірка якості та усунення дефектів</li>
-            <li>Дотримання техніки безпеки</li>
-          </ul>
-        </div>
-      </details>
+      <p class="meta">Київ</p>
+      <p class="story"><b>Кандидат:</b> Максим Яценко, 29 років, Київ, випускник коледжу зв'язку за радіотехнікою. Досвід: монтажник РЕА, далі майстер-ремонтник у сервісі (дрібна пайка під мікроскопом), останнє місце — збиральник блоків керування освітленням.</p>
       <div class="row">
         <button class="start">Почати розмову</button>
         <button class="stop" hidden>Завершити</button>
@@ -88,34 +65,9 @@
     </section>
 
     <section class="card" id="card-acc" data-assistant="21e2d118-8e7d-4ca8-8d4b-5492010e70f5">
-      <h2>Бухгалтер з первинної документації та банківських операцій</h2>
-      <p class="meta">Офіс у центрі міста, пн-пт 9:00-18:00</p>
-      <details>
-        <summary>Картка вакансії</summary>
-        <div>
-          <h3>Обов'язки</h3>
-          <ul>
-            <li>Виробничий облік: ТМЦ (надходження, переміщення, списання), калькуляція собівартості, виробничі витрати й залишки</li>
-            <li>ПДВ: податкові накладні та розрахунки коригувань, ризики блокування, документи для розблокування ПН/РК</li>
-            <li>Первинна документація: накладні, акти, ТТН, контроль оригіналів від постачальників і покупців</li>
-          </ul>
-          <h3>Вимоги</h3>
-          <ul>
-            <li>Досвід бухгалтером на виробничому підприємстві</li>
-            <li>Розуміння калькуляції собівартості, обліку ТМЦ, списання сировини</li>
-            <li>Практичний досвід з ПДВ (реєстрація, моніторинг ризиків, розблокування ПН)</li>
-            <li>1С / BAS, M.E.Doc / електронний кабінет платника податків, MS Excel</li>
-            <li>Клієнт-банк, системи ЕДО, знання вимог до первинних документів</li>
-            <li>Досвід від 1-2 років; уважність до цифр і реквізитів</li>
-          </ul>
-          <h3>Пропонуємо</h3>
-          <ul>
-            <li>Офіційне працевлаштування й бронювання, виплати двічі на місяць</li>
-            <li>Графік пн-пт, 9:00-18:00, офіс у центрі</li>
-            <li>Соцпакет, стоматолог, медогляди, ланчі; розвиток до провідного бухгалтера</li>
-          </ul>
-        </div>
-      </details>
+      <h2>Бухгалтер</h2>
+      <p class="meta">Харків</p>
+      <p class="story"><b>Кандидатка:</b> Леся Гордієнко, 34 роки, випускниця КНЕУ (облік і аудит). Має понад вісім років досвіду в бухгалтерії, останнє місце роботи — виробництво харчових продуктів.</p>
       <div class="row">
         <button class="start">Почати розмову</button>
         <button class="stop" hidden>Завершити</button>
