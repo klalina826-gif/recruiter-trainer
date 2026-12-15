@@ -163,10 +163,16 @@
   });
   vapi.on("message", m => {
     if (m.type === "transcript" && m.transcriptType === "final") {
-      const p = document.createElement("p");
-      p.className = m.role === "user" ? "me" : "";
-      p.textContent = (m.role === "user" ? "Ви: " : "Кандидат: ") + m.transcript;
-      log.appendChild(p);
+      const last = log.lastElementChild;
+      if (last && last.dataset.role === m.role) {
+        last.textContent += " " + m.transcript;
+      } else {
+        const p = document.createElement("p");
+        p.dataset.role = m.role;
+        p.className = m.role === "user" ? "me" : "";
+        p.textContent = (m.role === "user" ? "Ви: " : "Кандидат: ") + m.transcript;
+        log.appendChild(p);
+      }
       log.scrollTop = log.scrollHeight;
     }
   });
