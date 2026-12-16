@@ -35,6 +35,18 @@
   #log .me{color:var(--muted)}
   #err{color:var(--stop);font-size:14px;margin-top:10px;min-height:1em}
   footer{margin-top:26px;color:var(--muted);font-size:13px}
+  .who label{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--muted)}
+  .who input{flex:1;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+  .ahead{display:flex;gap:16px;align-items:flex-start}
+  .score{font-size:26px;font-weight:700;color:var(--accent);white-space:nowrap}
+  .asum,.acov{margin:0 0 6px}
+  .acov{color:var(--muted);font-size:14px}
+  .sec h3{font-size:14px;margin:14px 0 4px}
+  .sec ul{margin:0;padding-left:20px;font-size:14px}
+  .muted{color:var(--muted);font-size:14px}
+  #analysis h2,#history h2{font-size:17px;margin:0 0 10px}
+  #history details{border-top:1px solid var(--line);padding:8px 0}
+  #history summary{cursor:pointer;font-size:14px}
 </style>
 </head>
 <body>
@@ -51,8 +63,10 @@
     </ul>
   </div>
 
+  <div class="sub who" style="margin:0 0 16px"><label>Ваше ім'я <input id="trainee" maxlength="60" placeholder="Ім'я та прізвище"></label></div>
+
   <div class="grid">
-    <section class="card" id="card-rea" data-assistant="ae14f367-8750-404b-b2f9-48fb03fb4409">
+    <section class="card" id="card-rea" data-cand="rea" data-assistant="ae14f367-8750-404b-b2f9-48fb03fb4409">
       <h2>Збиральник РЕА</h2>
       <p class="meta">Київ</p>
       <p class="story"><b>Кандидат:</b> Максим Яценко, 29 років, Київ, випускник коледжу зв'язку за радіотехнікою. Досвід: монтажник РЕА, далі майстер-ремонтник у сервісі (дрібна пайка під мікроскопом), останнє місце — збиральник блоків керування освітленням.</p>
@@ -64,7 +78,7 @@
       </div>
     </section>
 
-    <section class="card" id="card-acc" data-assistant="21e2d118-8e7d-4ca8-8d4b-5492010e70f5">
+    <section class="card" id="card-acc" data-cand="acc" data-assistant="21e2d118-8e7d-4ca8-8d4b-5492010e70f5">
       <h2>Бухгалтер</h2>
       <p class="meta">Харків</p>
       <p class="story"><b>Кандидатка:</b> Леся Гордієнко, 34 роки, випускниця КНЕУ (облік і аудит). Має понад вісім років досвіду в бухгалтерії, останнє місце роботи — виробництво харчових продуктів.</p>
@@ -82,6 +96,8 @@
     <div id="log" hidden></div>
   </div>
   <div id="err" role="alert"></div>
+  <section class="sub" id="analysis" hidden><h2>Розбір ШІ</h2><div id="analysisBody"></div></section>
+  <section class="sub" id="history" hidden></section>
 </main>
 
 <script type="module">
@@ -96,7 +112,7 @@
   const errBox = document.getElementById("err");
   const log = document.getElementById("log");
   const showSub = document.getElementById("showSub");
-  let activeCard = null, startedAt = 0, tick = null;
+  let activeCard = null, startedAt = 0, tick = null, turns = [];
 
   const fmt = s => String(Math.floor(s/60)).padStart(2,"0") + ":" + String(s%60).padStart(2,"0");
 
@@ -128,8 +144,13 @@
 
   cards.forEach(card => {
     card.querySelector(".start").addEventListener("click", async () => {
+      const nameEl = document.getElementById("trainee");
+      if (!nameEl.value.trim()) { errBox.textContent = "Спочатку вкажіть ваше ім'я."; nameEl.focus(); return; }
+      try { localStorage.setItem("traineeName", nameEl.value.trim()); } catch (e) {}
       errBox.textContent = "";
       log.innerHTML = "";
+      turns = [];
+      document.getElementById("analysis").hidden = true;
       activeCard = card;
       lockOthers(true);
       setCard(card, "connecting", "Підключення...");
@@ -151,9 +172,12 @@
   });
   vapi.on("call-end", () => {
     if (!activeCard) return;
+    const endedCard = activeCard;
+    const secs = Math.round((Date.now() - startedAt) / 1000);
     stopTimer(activeCard);
     setCard(activeCard, "idle", "Розмову завершено");
     lockOthers(false); activeCard = null;
+    analyze(endedCard, secs);
   });
   vapi.on("error", e => {
     console.error(e);
@@ -162,6 +186,9 @@
   });
   vapi.on("message", m => {
     if (m.type === "transcript" && m.transcriptType === "final") {
+      const trole = m.role === "user" ? "Рекрутер" : "Кандидат";
+      const lt = turns[turns.length - 1];
+      if (lt && lt.role === trole) lt.text += " " + m.transcript; else turns.push({ role: trole, text: m.transcript });
       const last = log.lastElementChild;
       if (last && last.dataset.role === m.role) {
         last.textContent += " " + m.transcript;
@@ -176,6 +203,113 @@
     }
   });
   showSub.addEventListener("change", () => { log.hidden = !showSub.checked; });
+
+  const ANALYSIS_URL = "https://script.google.com/macros/s/AKfycbx_PtUemairaHNqJoTt9JL41HSv3SwKeyhyKxf0dDj6cP4VHuhpE9cPHJ3CIkd3ZY4s/exec";
+  const analysisBox = document.getElementById("analysis");
+  const analysisBody = document.getElementById("analysisBody");
+  const histBox = document.getElementById("history");
+  try { document.getElementById("trainee").value = localStorage.getItem("traineeName") || ""; } catch (e) {}
+
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function listSec(title, items) {
+    if (!items || !items.length) return null;
+    const d = el("div", "sec");
+    d.appendChild(el("h3", null, title));
+    const ul = el("ul");
+    items.forEach(i => ul.appendChild(el("li", null, String(i))));
+    d.appendChild(ul);
+    return d;
+  }
+  function renderAnalysis(a, target) {
+    target.innerHTML = "";
+    const head = el("div", "ahead");
+    head.appendChild(el("div", "score", (a.overall != null ? String(a.overall) : "-") + " / 5"));
+    const sum = el("div");
+    sum.appendChild(el("p", "asum", a.summary || ""));
+    if (a.coverage) sum.appendChild(el("p", "acov", a.coverage));
+    head.appendChild(sum);
+    target.appendChild(head);
+    const asked = (a.blocks || []).filter(b => b.asked && b.score != null);
+    if (asked.length) {
+      const d = el("div", "sec");
+      d.appendChild(el("h3", null, "Блоки, які ви ставили"));
+      const ul = el("ul");
+      asked.forEach(b => ul.appendChild(el("li", null, b.name + ": " + b.score + " з 5. " + (b.comment || ""))));
+      d.appendChild(ul);
+      target.appendChild(d);
+    }
+    [["Що вдалось", a.strengths], ["Що кандидат міг розкрити, але ви не дістали", a.missed_details], ["Поради на наступну розмову", a.improvements]]
+      .forEach(p => { const s = listSec(p[0], p[1]); if (s) target.appendChild(s); });
+    if (a.behavior && a.behavior.comment) {
+      const d = el("div", "sec");
+      d.appendChild(el("h3", null, "Поведінка в розмові"));
+      d.appendChild(el("p", null, a.behavior.comment));
+      target.appendChild(d);
+    }
+  }
+  function loadHist() { try { return JSON.parse(localStorage.getItem("trainerHistory") || "[]"); } catch (e) { return []; } }
+  function renderHistory() {
+    const h = loadHist();
+    histBox.innerHTML = "";
+    if (!h.length) { histBox.hidden = true; return; }
+    histBox.hidden = false;
+    histBox.appendChild(el("h2", null, "Мої попередні розбори (лише в цьому браузері)"));
+    h.forEach(x => {
+      const d = el("details");
+      d.appendChild(el("summary", null, new Date(x.t).toLocaleString("uk-UA") + " · " + x.c + " · " + (x.a.overall != null ? x.a.overall : "-") + " / 5"));
+      const b = el("div");
+      renderAnalysis(x.a, b);
+      d.appendChild(b);
+      histBox.appendChild(d);
+    });
+  }
+  function saveHistory(card, a) {
+    try {
+      const h = loadHist();
+      h.unshift({ t: Date.now(), c: card.querySelector("h2").textContent, a: a });
+      localStorage.setItem("trainerHistory", JSON.stringify(h.slice(0, 15)));
+    } catch (e) {}
+    renderHistory();
+  }
+  async function analyze(card, secs) {
+    const name = (document.getElementById("trainee").value || "").trim();
+    const text = turns.map(t => t.role + ": " + t.text).join("\n");
+    const userTurns = turns.filter(t => t.role === "Рекрутер").length;
+    analysisBox.hidden = false;
+    analysisBody.innerHTML = "";
+    if (text.length < 300 || userTurns < 2) {
+      analysisBody.appendChild(el("p", "muted", "Розмова закоротка для аналізу. Проведіть хоча б кілька реплік і спробуйте ще раз."));
+      return;
+    }
+    analysisBody.appendChild(el("p", "muted", "Аналізую розмову, це займе до хвилини..."));
+    let msg = "Не вдалося отримати розбір. Спробуйте ще раз пізніше.";
+    try {
+      const ctrl = new AbortController();
+      const to = setTimeout(() => ctrl.abort(), 120000);
+      const r = await fetch(ANALYSIS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ name: name, candidate: card.dataset.cand, transcript: text, seconds: secs }),
+        signal: ctrl.signal
+      });
+      clearTimeout(to);
+      const j = await r.json();
+      if (j.ok) {
+        renderAnalysis(j.analysis, analysisBody);
+        saveHistory(card, j.analysis);
+        return;
+      }
+      if (j.error) msg = j.error;
+    } catch (e) { console.error(e); }
+    analysisBody.innerHTML = "";
+    analysisBody.appendChild(el("p", "muted", msg));
+  }
+  renderHistory();
 </script>
 </body>
 </html>
